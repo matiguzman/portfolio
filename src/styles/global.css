@@ -1,0 +1,96 @@
+:root {
+  --bg: #000000;
+  --ink: #ffffff;
+  --ink-2: #bdbdbd;
+  --ink-3: #a3a3a3;
+  --ink-4: #7a7a7a;
+  --dim: #5e5e5e;
+  --line: #1f1f1f;
+  --line-2: #262626;
+  --green: #3ee6a0;
+  --blue: #2fa8ff;
+
+  --sans: 'Schibsted Grotesk', system-ui, sans-serif;
+  --mono: 'Geist Mono', ui-monospace, monospace;
+  --max: 1200px;
+  --pad: 6%;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  -webkit-font-smoothing: antialiased;
+}
+a { color: var(--ink); }
+:focus-visible { outline: 2px solid var(--green); outline-offset: 3px; }
+
+.wrap { max-width: var(--max); margin: 0 auto; padding-inline: var(--pad); }
+.section { padding-block: 96px; border-top: 1px solid var(--line); }
+.mono { font-family: var(--mono); }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.5em; color: var(--ink-4); text-transform: uppercase; }
+.big {
+  margin: 0;
+  font-size: clamp(30px, 4.3vw, 56px);
+  line-height: 1.14;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
+.muted { color: var(--dim); }
+
+/* Underline that wipes out to the right on hover */
+.ul {
+  color: inherit;
+  text-decoration: none;
+  background: linear-gradient(currentColor, currentColor) left 100% / 100% 0.07em no-repeat;
+  padding-bottom: 0.04em;
+  transition: background-size 0.45s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.ul:hover { background-size: 0% 0.07em; background-position: right 100%; }
+
+/* Gradient phrase */
+.grad {
+  background: linear-gradient(90deg, var(--green), var(--blue));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Round inline markers that open as a circle */
+@keyframes mk-open {
+  from { clip-path: circle(0% at 50% 50%); transform: rotate(-30deg); }
+  to { clip-path: circle(50% at 50% 50%); transform: none; }
+}
+.mk {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 0.82em;
+  height: 0.82em;
+  border-radius: 50%;
+  vertical-align: -0.06em;
+  margin: 0 0.14em;
+  overflow: hidden;
+  animation: mk-open 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.mk svg { width: 62%; height: 62%; }
+.mk.full svg { width: 100%; height: 100%; }
+
+/* Load-in for the hero */
+@keyframes rise { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: none; } }
+.in { animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+
+/* Scroll-linked reveal (Chrome/Edge/Safari 26+). Elsewhere content just shows. */
+@supports (animation-timeline: view()) {
+  .sr { animation: rise linear both; animation-timeline: view(); animation-range: entry 0% cover 22%; }
+  @keyframes lightup { from { color: var(--dim); } to { color: var(--ink); } }
+  .lit { animation: lightup linear both; animation-timeline: view(); animation-range: cover 15% cover 45%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .mk, .in, .sr, .lit { animation: none !important; }
+}

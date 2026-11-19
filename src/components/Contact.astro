@@ -1,0 +1,35 @@
+---
+import { links, site } from '../data/site';
+---
+<section id="contact" class="section contact">
+  <div class="eyebrow sr">Next</div>
+  <p class="sr">
+    Looking for an <span class="grad">FP&A or finance-automation</span> role with a team in the US or Europe.
+    Remote, or a reason to move. <a class="ul" href={`mailto:${links.email}`}>Say hi →</a>
+  </p>
+</section>
+
+<footer>
+  <div class="wrap foot">
+    <span>{site.location} · EN / ES</span>
+    <div>
+      <a href={links.linkedin} target="_blank" rel="noopener">LinkedIn</a>
+      <a href={links.github} target="_blank" rel="noopener">GitHub</a>
+      <a href={`mailto:${links.email}`}>Email</a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .contact { padding-block: 120px 96px; display: flex; flex-direction: column; gap: 32px; }
+  .contact p { margin: 0; font-size: clamp(32px, 5vw, 64px); line-height: 1.08; letter-spacing: -0.03em; max-width: 1000px; }
+  footer { border-top: 1px solid var(--line); }
+  .foot {
+    padding-block: 28px;
+    display: flex; flex-wrap: wrap; gap: 16px 32px; justify-content: space-between;
+    font-family: var(--mono); font-size: 13px; color: var(--ink-4);
+  }
+  .foot div { display: flex; flex-wrap: wrap; gap: 24px; }
+  .foot a { color: var(--ink-3); text-decoration: none; }
+  .foot a:hover { color: var(--ink); }
+</style>

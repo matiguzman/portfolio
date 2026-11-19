@@ -1,0 +1,21 @@
+# Vuelve a publicar el sitio una vez al día para que el heatmap de GitHub
+# se mantenga al día. Requiere el secreto VERCEL_DEPLOY_HOOK en el repo
+# (Settings → Secrets and variables → Actions). Ver README.
+name: Daily rebuild
+
+on:
+  schedule:
+    - cron: '17 9 * * *' # todos los días, ~06:17 hora de Chile
+  workflow_dispatch: {}
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger Vercel deploy
+        run: |
+          if [ -z "${{ secrets.VERCEL_DEPLOY_HOOK }}" ]; then
+            echo "VERCEL_DEPLOY_HOOK no está configurado; nada que hacer."
+            exit 0
+          fi
+          curl -fsS -X POST "${{ secrets.VERCEL_DEPLOY_HOOK }}"

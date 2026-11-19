@@ -1,0 +1,34 @@
+---
+import { projects } from '../data/site';
+---
+<section id="work" class="section">
+  <h2 class="big sr">Here's a few things I've worked on:</h2>
+  <div class="list">
+    {projects.map((p) => (
+      <article class="sr">
+        <div class="tag">{p.tag}</div>
+        <div class="body">
+          <h3>{p.href ? <a class="ul" href={p.href} target="_blank" rel="noopener">{p.title}</a> : p.title}</h3>
+          <p>{p.body}{p.highlight && <> <span>{p.highlight}</span></>}</p>
+        </div>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  .list { margin-top: 56px; border-bottom: 1px solid var(--line-2); }
+  article {
+    padding-block: 32px;
+    border-top: 1px solid var(--line-2);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 48px;
+    align-items: baseline;
+  }
+  .tag { flex: 0 0 180px; font-family: var(--mono); font-size: 13px; color: var(--ink-4); text-transform: uppercase; }
+  .body { flex: 1 1 420px; display: flex; flex-direction: column; gap: 10px; }
+  h3 { margin: 0; font-size: 30px; font-weight: 400; letter-spacing: -0.02em; }
+  p { margin: 0; font-size: 18px; line-height: 1.55; color: var(--ink-3); }
+  p span { color: var(--ink); }
+</style>

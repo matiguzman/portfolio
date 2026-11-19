@@ -1,0 +1,31 @@
+---
+import { site, links } from '../data/site';
+---
+<header>
+  <div class="wrap bar">
+    <a class="brand" href="#top">{site.shortName}<span>.</span></a>
+    <nav aria-label="Main">
+      <a href="#work">Work</a>
+      <a href="#activity">Activity</a>
+      <a href={links.cv}>CV</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  header { position: sticky; top: 0; z-index: 10; background: var(--bg); }
+  .bar {
+    padding-block: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .brand { font-weight: 500; font-size: 20px; letter-spacing: -0.02em; text-decoration: none; }
+  .brand span { color: var(--green); }
+  nav { display: flex; flex-wrap: wrap; gap: 24px; font-family: var(--mono); font-size: 13px; }
+  nav a { color: var(--ink-3); text-decoration: none; transition: color 0.2s; }
+  nav a:hover { color: var(--ink); }
+</style>

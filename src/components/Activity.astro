@@ -1,0 +1,81 @@
+---
+import { site, links } from '../data/site';
+import { getContributions } from '../lib/github';
+
+const gh = await getContributions(site.githubUser);
+
+// Cuántas semanas mostrar (26 ≈ 6 meses). GitHub entrega 53.
+const WEEKS_SHOWN = 26;
+const weeks = gh ? gh.weeks.slice(-WEEKS_SHOWN) : [];
+const total = weeks.flat().reduce((a, d) => a + d.count, 0);
+
+// Escala secuencial de un solo tono (verde), de vacío a máximo
+const RAMP = ['#1a1a1a', '#0f4a33', '#19774f', '#29ae76', '#3ee6a0'];
+
+const fmtDate = (d: string) =>
+  new Date(d + 'T00:00:00Z').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
+---
+{gh && (
+  <section id="activity" class="section">
+    <h2 class="big sr">I ship most days. <span class="muted">Here's the receipt.</span></h2>
+
+    <div class="block sr">
+      <div class="head">
+        <h3>Contributions on GitHub <span class="muted">· last 6 months</span></h3>
+        <div class="mono figure">{total.toLocaleString('en-US')} contributions</div>
+      </div>
+      <div class="scroll" data-scroll-end>
+        <div class="grid" role="img" aria-label={`GitHub contributions over the last 6 months: ${total} in total`}>
+          {weeks.map((week) => (
+            <div class="col">
+              {week.map((d) => (
+                <span
+                  class="cell"
+                  style={`background:${RAMP[d.level]}`}
+                  title={`${d.count} contribution${d.count === 1 ? '' : 's'} · ${fmtDate(d.date)}`}
+                />
+              ))}
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="foot mono">
+        <a class="ul" href={links.github} target="_blank" rel="noopener">github.com/{site.githubUser} ↗</a>
+        <div class="legend" aria-hidden="true">
+          <span>Less</span>
+          {RAMP.map((c) => <i style={`background:${c}`} />)}
+          <span>More</span>
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+
+<script>
+  // En pantallas chicas, el heatmap parte mostrando lo más reciente (a la derecha)
+  document.querySelectorAll<HTMLElement>('[data-scroll-end]').forEach((el) => {
+    el.scrollLeft = el.scrollWidth;
+  });
+</script>
+
+<style>
+  .block { margin-top: 56px; display: flex; flex-direction: column; gap: 20px; }
+  .head { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: baseline; justify-content: space-between; }
+  h3 { margin: 0; font-size: 22px; font-weight: 400; }
+  .figure { font-size: 14px; color: var(--ink-2); }
+
+  .scroll { overflow-x: auto; padding-bottom: 6px; }
+  /* La grilla ocupa todo el ancho; en celular se puede deslizar */
+  .grid { display: grid; grid-template-columns: repeat(26, minmax(11px, 24px)); gap: 5px; min-width: 420px; width: max-content; max-width: 100%; }
+  .col { display: grid; gap: 5px; }
+  .cell { display: block; width: 100%; aspect-ratio: 1; border-radius: 4px; }
+  @media (max-width: 600px) { .grid, .col { gap: 3px; } .cell { border-radius: 3px; } }
+  .cell:hover { outline: 1px solid var(--ink-2); outline-offset: 1px; }
+
+  .foot { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; font-size: 12px; color: var(--ink-4); }
+  .foot a { color: var(--ink-3); }
+  .legend { display: flex; align-items: center; gap: 4px; }
+  .legend span:first-child { margin-right: 6px; }
+  .legend span:last-child { margin-left: 6px; }
+  .legend i { width: 13px; height: 13px; border-radius: 3px; display: block; }
+</style>

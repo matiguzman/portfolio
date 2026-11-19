@@ -1,0 +1,31 @@
+---
+import { links, capabilities, tools } from '../data/site';
+---
+<section class="section">
+  <p class="big sr muted">
+    <span style="color:var(--ink)">I work at a <a class="ul" href={links.cfoRemoto}>fractional CFO firm</a>, owning reporting and models for 20+ companies with<span class="mk" style="background:var(--green);animation-delay:.65s"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="#000" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 15l5-5 3 3 6-7"/></svg></span>US$20M+ in revenue.</span>
+    <span class="lit">I sit with their CEOs on hiring, pricing and fundraising. When the work gets repetitive I automate it, and when the tool doesn't exist I help build it. Before this I managed equity portfolios, and I studied finance at<span class="mk" style="background:#fff;animation-delay:.85s"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="#000" stroke-width="2" stroke-linejoin="round"><path d="M10 4l8 4-8 4-8-4z"/><path d="M5 10v4c2 2 8 2 10 0v-4"/></svg></span>Universidad de Chile.</span>
+  </p>
+
+  <div class="lists">
+    <div class="sr">
+      <h2>Capabilities</h2>
+      <ul>{capabilities.map((c) => <li>{c}</li>)}</ul>
+    </div>
+    <div class="sr">
+      <h2>Tools</h2>
+      <ul>{tools.map((t) => <li>{t}</li>)}</ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .lists { margin-top: 72px; display: flex; flex-wrap: wrap; gap: 48px 96px; }
+  .lists div { display: flex; flex-direction: column; gap: 14px; }
+  h2 { margin: 0; font-size: 16px; font-weight: 400; }
+  ul {
+    margin: 0; padding: 0; list-style: none;
+    display: flex; flex-direction: column; gap: 8px;
+    font-family: var(--mono); font-size: 14px; color: var(--ink-2);
+  }
+</style>
