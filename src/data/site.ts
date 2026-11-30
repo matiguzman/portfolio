@@ -41,6 +41,13 @@ export const tools = [
   'Git / GitHub',
 ];
 
+export const background = [
+  'MSc Finance, highest distinction',
+  'Ingeniería Comercial',
+  'Universidad de Chile',
+  'Equity portfolio management',
+];
+
 export type Project = {
   tag: string;
   title: string;
