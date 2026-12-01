@@ -53,7 +53,8 @@ export type Project = {
   title: string;
   body: string;
   highlight?: string; // frase final en blanco
-  href?: string; // si existe, el título es un link
+  href?: string; // si existe, el título es un link externo
+  caseStudy?: string; // si existe, el título lleva a la página del caso
 };
 
 export const projects: Project[] = [
@@ -62,6 +63,7 @@ export const projects: Project[] = [
     title: 'The two-hour report',
     body: 'Monthly client reports went from hand-assembled ERP exports to a pipeline built on Apps Script, with Gemini and Claude drafting the analysis.',
     highlight: '2 hours → 15 minutes.',
+    caseStudy: '/work/monthly-report',
   },
   {
     tag: 'Data · Costing',

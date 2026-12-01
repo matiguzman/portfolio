@@ -8,8 +8,9 @@ import { projects } from '../data/site';
       <article class="sr">
         <div class="tag">{p.tag}</div>
         <div class="body">
-          <h3>{p.href ? <a class="ul" href={p.href} target="_blank" rel="noopener">{p.title}</a> : p.title}</h3>
+          <h3>{p.caseStudy ? <a class="ul" href={p.caseStudy}>{p.title}</a> : p.href ? <a class="ul" href={p.href} target="_blank" rel="noopener">{p.title}</a> : p.title}</h3>
           <p>{p.body}{p.highlight && <> <span>{p.highlight}</span></>}</p>
+          {p.caseStudy && <a class="more" href={p.caseStudy}>Case study + sample report →</a>}
         </div>
       </article>
     ))}
@@ -31,4 +32,6 @@ import { projects } from '../data/site';
   h3 { margin: 0; font-size: 30px; font-weight: 400; letter-spacing: -0.02em; }
   p { margin: 0; font-size: 18px; line-height: 1.55; color: var(--ink-3); }
   p span { color: var(--ink); }
+  .more { margin-top: 4px; font-family: var(--mono); font-size: 13px; color: var(--green); text-decoration: none; }
+  .more:hover { text-decoration: underline; text-underline-offset: 4px; }
 </style>
