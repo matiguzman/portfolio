@@ -1,0 +1,82 @@
+---
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import Contact from '../../components/Contact.astro';
+import SampleDashboard from '../../components/SampleDashboard.astro';
+
+const steps = [
+  { n: '01', title: 'Collect', body: 'Exports from both gateways: payments, refunds, chargebacks, fees and payouts, each in its own format.' },
+  { n: '02', title: 'Cross', body: 'AI-assisted matching of every transaction across the five sources, so each sale carries its refunds, fees and disputes.' },
+  { n: '03', title: 'Validate', body: 'Totals have to tie back to the payouts the marketplace actually received. Anything that does not is flagged.' },
+  { n: '04', title: 'Model', body: 'Unit economics on top: take rate and margin by line, by customer and by gateway, plus refunds and fraud.' },
+  { n: '05', title: 'Report', body: 'A monthly dashboard with documented control indicators, so the numbers can be trusted month after month.' },
+];
+---
+<Base>
+  <Header />
+  <main class="wrap">
+    <section class="intro">
+      <a class="back" href="/#work">← All work</a>
+      <div class="eyebrow in">Case study · Unit economics</div>
+      <h1 class="in" style="animation-delay:.1s">Following the money across Stripe and dLocal</h1>
+      <p class="lede in" style="animation-delay:.2s">
+        A global marketplace for digital content sells through two payment gateways, and each one reports payments,
+        refunds, chargebacks and fees its own way. Nobody could say with confidence how much the marketplace kept per sale.
+        I crossed both sources and turned them into <span class="grad">a monthly unit economics dashboard</span>.
+      </p>
+      <dl class="stats in" style="animation-delay:.3s">
+        <div><dt>Payment gateways</dt><dd>2</dd></div>
+        <div><dt>Data sources crossed</dt><dd>5</dd></div>
+        <div><dt>Stack</dt><dd class="small">Sheets · Looker Studio · AI-assisted matching</dd></div>
+      </dl>
+    </section>
+
+    <section class="section">
+      <h2 class="big sr">How it works</h2>
+      <ol class="steps">
+        {steps.map((s) => (
+          <li class="sr">
+            <span class="n">{s.n}</span>
+            <h3>{s.title}</h3>
+            <p>{s.body}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="section">
+      <h2 class="big sr">The dashboard</h2>
+      <p class="note sr">
+        Same seven views, charts and monthly tables as the dashboard I built. The marketplace and every figure are
+        fictional. Click through the tabs.
+      </p>
+      <div class="sample sr">
+        <SampleDashboard />
+      </div>
+    </section>
+
+    <Contact />
+  </main>
+</Base>
+
+<style>
+  .intro { padding-block: 72px 96px; display: flex; flex-direction: column; gap: 28px; }
+  .back { font-family: var(--mono); font-size: 13px; color: var(--ink-3); text-decoration: none; }
+  .back:hover { color: var(--ink); }
+  h1 { margin: 0; font-size: clamp(40px, 6.4vw, 80px); line-height: 1.04; font-weight: 400; letter-spacing: -0.035em; max-width: 1050px; }
+  .lede { margin: 0; font-size: clamp(20px, 2.4vw, 28px); line-height: 1.4; color: var(--ink-2); max-width: 880px; letter-spacing: -0.01em; }
+  .stats { margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 24px 64px; }
+  .stats div { display: flex; flex-direction: column-reverse; gap: 6px; }
+  .stats dt { font-family: var(--mono); font-size: 13px; color: var(--ink-4); }
+  .stats dd { margin: 0; font-size: 36px; letter-spacing: -0.02em; }
+  .stats dd.small { font-size: 18px; line-height: 2; color: var(--ink-2); }
+
+  .steps { margin: 56px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); border-top: 1px solid var(--line-2); }
+  .steps li { padding: 28px 24px 28px 0; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--line-2); }
+  .n { font-family: var(--mono); font-size: 13px; color: var(--green); }
+  .steps h3 { margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -0.01em; }
+  .steps p { margin: 0; font-size: 16px; line-height: 1.55; color: var(--ink-3); }
+
+  .note { margin: 20px 0 0; font-size: 16px; line-height: 1.6; color: var(--ink-3); max-width: 760px; }
+  .sample { margin-top: 40px; }
+</style>

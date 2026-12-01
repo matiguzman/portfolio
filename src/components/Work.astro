@@ -10,7 +10,7 @@ import { projects } from '../data/site';
         <div class="body">
           <h3>{p.caseStudy ? <a class="ul" href={p.caseStudy}>{p.title}</a> : p.href ? <a class="ul" href={p.href} target="_blank" rel="noopener">{p.title}</a> : p.title}</h3>
           <p>{p.body}{p.highlight && <> <span>{p.highlight}</span></>}</p>
-          {p.caseStudy && <a class="more" href={p.caseStudy}>Case study + sample report →</a>}
+          {p.caseStudy && <a class="more" href={p.caseStudy}>See the case study →</a>}
         </div>
       </article>
     ))}

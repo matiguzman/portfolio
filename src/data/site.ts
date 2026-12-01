@@ -87,5 +87,6 @@ export const projects: Project[] = [
     tag: 'Payments · Unit econ',
     title: 'Following the money across Stripe and dLocal',
     body: 'Crossed payments, refunds, chargebacks and payouts for a global marketplace, then built take rate and margins by line, customer and gateway.',
+    caseStudy: '/work/marketplace-unit-economics',
   },
 ];
