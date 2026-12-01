@@ -59,6 +59,13 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    tag: 'AI · Operations',
+    title: 'An AI back office for 20+ client books',
+    body: 'A set of Claude skills that opens and closes my day: it checks every connected client against its controls, documents meetings and drafts monthly reports.',
+    highlight: 'The last OK is always mine.',
+    caseStudy: '/work/ai-back-office',
+  },
+  {
     tag: 'Automation · AI',
     title: 'The two-hour report',
     body: 'Monthly client reports went from hand-assembled ERP exports to a pipeline built on Apps Script, with Gemini and Claude drafting the analysis.',

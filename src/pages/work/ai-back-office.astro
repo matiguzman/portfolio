@@ -1,0 +1,378 @@
+---
+import Base from '../../layouts/Base.astro';
+import Header from '../../components/Header.astro';
+import Contact from '../../components/Contact.astro';
+import AgentOffice from '../../components/AgentOffice.astro';
+
+// Everything client-related on this page is fictional: names, codes and figures.
+
+const sources = ['QuickBooks', 'Clay', 'Bsale', 'Metabase', 'Looker Studio', 'GTrack'];
+
+const agents = [
+  { name: 'Coworker', when: '08:55 · 18:05', body: 'Opens and closes my day: tasks, calendar, priorities and the state of every connected client.' },
+  { name: 'Verifier', when: 'Every open', body: "Runs each client's controls against its files and writes the result to the client's control log." },
+  { name: 'Meeting processor', when: 'Every close', body: 'Turns meeting notes into a document, updates the index and proposes changes to the client docs.' },
+  { name: 'Process skills', when: 'On demand', body: 'Monthly close tasks: payroll split by team, accrual dates, payment consolidation, report drafts.' },
+];
+
+const outputs = [
+  'Daily plan and calendar blocks',
+  'Control log with open alerts',
+  'Meeting docs and proposed doc changes',
+  'Monthly report drafts in Gmail',
+];
+
+const controls = [
+  { id: 'LUM-2026-11-23-01', ctl: 'C2 · Monthly GMV matches platform (±0.5%)', period: 'Oct 2026', res: 'Alert', detail: 'Model $412,300 vs platform $419,900 (−1.8%).', action: 'Re-export October transactions; check late refunds.', state: 'Open · 2 days' },
+  { id: 'LUM-2026-11-23-02', ctl: 'C6 · Refund rate', period: 'Oct 2026', res: 'Review', detail: '9.4% vs 6.8% three-month average.', action: 'Ask the client about the bulk refund on Oct 18.', state: 'Open · 2 days' },
+  { id: 'VEL-2026-11-24-01', ctl: 'P1 · Payroll accounts fully mapped', period: 'Oct 2026', res: 'Review', detail: 'New counterparty in Contract labor, no split rule.', action: 'Confirm team split and add the rule.', state: 'Open · 1 day' },
+  { id: 'MER-2026-11-24-01', ctl: 'C7 · Books closed by day 10', period: 'Oct 2026', res: 'Not evaluable', detail: 'October ledger export not received.', action: 'Request it from the accountant.', state: 'Open · 1 day' },
+  { id: 'LUM-2026-11-20-01', ctl: 'C5 · Data freshness', period: 'Nov 2026', res: 'OK', detail: 'Last sync 06:10 today.', action: '—', state: 'Closed 24-11' },
+];
+
+const levels = [
+  { tag: 'OK', cls: 'ok', body: 'It ties. Logged only when it closes an open alert.' },
+  { tag: 'Alert', cls: 'al', body: 'Does not tie and affects a deliverable. Goes first in the day, before that client’s report.' },
+  { tag: 'Review', cls: 'rv', body: 'Something odd that needs my judgment, but does not block.' },
+  { tag: 'Info', cls: 'in', body: 'Useful data point, no judgment.' },
+  { tag: 'Not evaluable', cls: 'ne', body: 'An input is missing, and the log says which one.' },
+];
+
+const skills = [
+  {
+    name: 'coworker',
+    what: 'Daily open and close protocol.',
+    how: 'Reads my task sheet and calendar, runs the verifier, prioritizes (client alerts that affect a deliverable first, then whatever unblocks others, then overdue, then due today) and proposes time blocks. It creates calendar events only after I say yes, and only touches events it created.',
+  },
+  {
+    name: 'client-agents',
+    what: 'Verifier and meeting processor.',
+    how: 'Deduplicates alerts and counts how many days each has been open; closes them automatically when the control passes. Meeting notes are cross-checked against the client docs, because the note-taker gets figures and attributions wrong.',
+  },
+  {
+    name: 'payroll-split-by-team',
+    what: 'Monthly payroll allocation to team cost centers.',
+    how: 'One version per client ledger (Chilean ERP in CLP, QuickBooks in USD). Scripts do the math and tie to the cent. An unmapped payroll account or a new counterparty blocks the run and asks for a rule. Regression tests run against approved past outputs.',
+  },
+  {
+    name: 'accrual-date-fix',
+    what: 'Fixes a date bug in the reporting platform’s output.',
+    how: 'Works for any client. It verifies that zero cells changed outside the date column and that row counts match the platform log, and blocks if the pattern ever changes.',
+  },
+  {
+    name: 'payment-consolidator',
+    what: 'Merges payroll-provider exports into one clean file.',
+    how: 'Takes a folder of monthly payment summaries, keeps the right sheet and columns, tags each row with its concept and returns a single formatted workbook.',
+  },
+  {
+    name: 'monthly-report',
+    what: 'Drafts each client’s monthly email.',
+    how: 'Reads the model through the Sheets connector once data gaps and pending classifications are closed, writes the analysis in a fixed structure and leaves it as a Gmail draft for me to review.',
+    link: '/work/monthly-report',
+  },
+];
+
+const rules = [
+  ['Never edit client data.', 'Agents read models and exports. They write only to logs, meeting docs and indexes.'],
+  ['Propose, don’t apply.', 'Changes to a client’s manual, roadmap or README wait for my OK, and every applied change is logged with its source.'],
+  ['Scripts do the math.', 'No amount is calculated by hand in a chat. If a rule is missing, the run stops and asks.'],
+  ['Don’t trust the notes.', 'Figures from meeting notes are checked against the docs; differences are logged as discrepancies.'],
+  ['Never mix clients.', 'One meeting can cover several clients; each client’s document keeps only what belongs to it.'],
+  ['Say when it fails.', 'If a file does not open or a read comes back empty, it says so in one line. It never fills the gap.'],
+];
+
+const folder = [
+  ['README', 'entry point: what we deliver, status, where everything is'],
+  ['01 Docs/', 'operating manual and roadmap'],
+  ['02 Models/', 'financial models, unit economics, projections'],
+  ['03 Sources/', 'ledgers, exports, client reports'],
+  ['04 Meetings/', 'meeting index and one document per meeting'],
+  ['05 Controls/', 'control log'],
+  ['99 Archive/', 'old versions'],
+];
+---
+<Base>
+  <Header />
+  <main class="wrap">
+    <section class="intro">
+      <a class="back" href="/#work">← All work</a>
+      <div class="eyebrow in">Case study · AI operations</div>
+      <h1 class="in" style="animation-delay:.1s">An AI back office for 20+ client books</h1>
+      <p class="lede in" style="animation-delay:.2s">
+        I built a set of Claude skills that runs my day across client accounts. It plans the morning, checks every
+        connected client against its controls, documents meetings and drafts monthly deliverables.
+        <span class="grad">The last OK is always mine.</span>
+      </p>
+      <dl class="stats in" style="animation-delay:.3s">
+        <div><dt>Runs</dt><dd>Every workday</dd></div>
+        <div><dt>Skills</dt><dd>6</dd></div>
+        <div><dt>Data sources</dt><dd>6</dd></div>
+        <div><dt>Stack</dt><dd class="small">Claude · Sheets &amp; Drive · Gmail · Calendar · Apps Script</dd></div>
+      </dl>
+    </section>
+
+    <!-- Architecture -->
+    <section class="section">
+      <h2 class="big sr">How it fits together</h2>
+      <div class="arch sr" role="group" aria-label="System overview">
+        <div class="col">
+          <h3>Data</h3>
+          <p class="sub">Apps Script pulls from each client’s systems into standard Sheets models.</p>
+          <ul class="chips">{sources.map((s) => <li>{s}</li>)}</ul>
+        </div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="col">
+          <h3>Agents</h3>
+          <p class="sub">Claude skills, running on schedules and on demand.</p>
+          <ul class="agents">
+            {agents.map((a) => (
+              <li><b>{a.name}</b><span class="when">{a.when}</span><p>{a.body}</p></li>
+            ))}
+          </ul>
+        </div>
+        <div class="arrow" aria-hidden="true">→</div>
+        <div class="col">
+          <h3>Outputs</h3>
+          <p class="sub">Ready for review, never sent on their own.</p>
+          <ul class="outs">{outputs.map((o) => <li>{o}</li>)}</ul>
+          <div class="gate">My OK</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Office -->
+    <section class="section">
+      <h2 class="big sr">The office</h2>
+      <p class="note sr">
+        The view I use to see every agent at once: what each one is doing, what is stuck and what needs my OK.
+        This replica uses fictional clients. Filter by client, click an agent, and resolve items from the log.
+      </p>
+      <div class="sample sr"><AgentOffice /></div>
+    </section>
+
+    <!-- A day -->
+    <section class="section">
+      <h2 class="big sr">A day in the system</h2>
+      <p class="note sr">The real message formats, with fictional clients.</p>
+      <div class="day">
+        <article class="msg sr" aria-label="Morning open protocol message">
+          <header><span class="time">08:55</span> Open protocol · scheduled</header>
+          <div class="body">
+            <p class="h">☀️ Open · Tue 24/11</p>
+            <p class="s">Overdue (2)</p>
+            <ul>
+              <li>Kestrel: October monthly report (3/5, missing: payroll split, review)</li>
+              <li>Lumen: data request, September refunds export</li>
+            </ul>
+            <p class="s">Today (3)</p>
+            <ul>
+              <li>Meridian: November monthly report</li>
+              <li>Vela AI: payroll split by team, October</li>
+              <li>Tostado: board deck prep</li>
+            </ul>
+            <p class="s">Connected clients</p>
+            <ul>
+              <li>Lumen: 🔴 1 alert (GMV doesn’t tie to platform, −1.8% vs ±0.5%, open 2 days) · 🟡 1 to review · ✅ data freshness closed</li>
+              <li>Vela AI: 🟡 1 to review (new contract-labor line without a rule)</li>
+              <li>No news: Meridian</li>
+            </ul>
+            <p class="s">Proposed blocks</p>
+            <ul class="mono">
+              <li>09:00–10:00 · Lumen: GMV alert, then refunds export</li>
+              <li>10:00–10:30 · Comms: request Sept export, confirm board date</li>
+              <li>11:00–12:30 · Meridian: monthly report</li>
+              <li>14:30–15:30 · Vela AI: payroll split</li>
+            </ul>
+            <p><b>Coming up:</b> Kestrel report due Thursday · Lumen close on day 10</p>
+            <p><b>Watch:</b> Thursday has four meetings; move the Tostado deck to Wednesday.</p>
+            <p class="ask">Create these blocks in your calendar?</p>
+          </div>
+        </article>
+
+        <article class="msg sr" aria-label="Evening close protocol message">
+          <header><span class="time">18:05</span> Close protocol · waits for my OK</header>
+          <div class="body">
+            <p class="h">🌙 Close · Tue 24/11</p>
+            <p class="s">Closed (3)</p>
+            <ul>
+              <li>Lumen: GMV alert (late refunds re-exported, control now OK)</li>
+              <li>Meridian: November monthly report → draft in Gmail</li>
+              <li>Comms block</li>
+            </ul>
+            <p class="s">Progressed</p>
+            <ul><li>Vela AI: payroll split (from 1/4 to 3/4)</li></ul>
+            <p class="s">Pending (1) → tomorrow</p>
+            <ul><li>Tostado: board deck prep</li></ul>
+            <p class="s">Meetings documented</p>
+            <ul>
+              <li>Lumen · monthly review: 3 changes proposed to the operating manual
+                <ol>
+                  <li>Refund cut-off moves to day 3</li>
+                  <li>New payout account for EU sellers</li>
+                  <li>Note-taker said “GMV $430k”; docs say $412k → logged as discrepancy</li>
+                </ol>
+              </li>
+            </ul>
+            <p class="ask">Mark what you closed and approve changes by number. Ready to close?</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Controls -->
+    <section class="section">
+      <h2 class="big sr">Controls, by level</h2>
+      <p class="note sr">
+        Each connected client has its own list of controls. The verifier runs them every morning and keeps one log per
+        client: an alert stays open (and counts days) until the control passes, then closes itself.
+      </p>
+      <ul class="levels sr">
+        {levels.map((l) => <li><span class={`tag ${l.cls}`}>{l.tag}</span><p>{l.body}</p></li>)}
+      </ul>
+      <div class="log sr">
+        <div class="logh">Control log · fictional clients</div>
+        <div class="tw" tabindex="0" aria-label="Control log, scrollable">
+          <table>
+            <thead><tr><th>ID</th><th>Control</th><th>Period</th><th>Result</th><th>Detail</th><th>Suggested action</th><th>Status</th></tr></thead>
+            <tbody>
+              {controls.map((c) => (
+                <tr>
+                  <td class="mono">{c.id}</td><td>{c.ctl}</td><td>{c.period}</td>
+                  <td><span class={`tag ${c.res === 'Alert' ? 'al' : c.res === 'Review' ? 'rv' : c.res === 'OK' ? 'ok' : 'ne'}`}>{c.res}</span></td>
+                  <td>{c.detail}</td><td>{c.action}</td><td class="mono">{c.state}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Skills -->
+    <section class="section">
+      <h2 class="big sr">The skills</h2>
+      <div class="skills">
+        {skills.map((s) => (
+          <article class="sr">
+            <div class="sn mono">{s.name}</div>
+            <h3>{s.what}</h3>
+            <p>{s.how}</p>
+            {s.link && <a class="more" href={s.link}>See a sample report →</a>}
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <!-- Standard + rules -->
+    <section class="section two">
+      <div class="sr">
+        <h2 class="mid">One folder standard for every client</h2>
+        <p class="note">So that any analyst, or their Claude, can understand a client without asking anyone.</p>
+        <ul class="tree mono">
+          <li class="root">Client/</li>
+          {folder.map(([f, d]) => <li><span>{f}</span><em>{d}</em></li>)}
+        </ul>
+      </div>
+      <div class="sr">
+        <h2 class="mid">Rules the agents don’t break</h2>
+        <dl class="rules">
+          {rules.map(([t, d]) => <div><dt>{t}</dt><dd>{d}</dd></div>)}
+        </dl>
+      </div>
+    </section>
+
+    <Contact />
+  </main>
+</Base>
+
+<style>
+  .intro { padding-block: 72px 96px; display: flex; flex-direction: column; gap: 28px; }
+  .back { font-family: var(--mono); font-size: 13px; color: var(--ink-3); text-decoration: none; }
+  .back:hover { color: var(--ink); }
+  h1 { margin: 0; font-size: clamp(40px, 6.4vw, 80px); line-height: 1.04; font-weight: 400; letter-spacing: -0.035em; max-width: 1050px; }
+  .lede { margin: 0; font-size: clamp(20px, 2.4vw, 28px); line-height: 1.4; color: var(--ink-2); max-width: 880px; letter-spacing: -0.01em; }
+  .stats { margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 24px 56px; }
+  .stats div { display: flex; flex-direction: column-reverse; gap: 6px; }
+  .stats dt { font-family: var(--mono); font-size: 13px; color: var(--ink-4); }
+  .stats dd { margin: 0; font-size: 32px; letter-spacing: -0.02em; }
+  .stats dd.small { font-size: 18px; line-height: 2; color: var(--ink-2); }
+  .sample { margin-top: 40px; }
+  .note { margin: 16px 0 0; font-size: 16px; line-height: 1.6; color: var(--ink-3); max-width: 760px; }
+  .mono { font-family: var(--mono); }
+  h3 { font-weight: 400; }
+
+  /* Architecture */
+  .arch { margin-top: 48px; display: grid; grid-template-columns: 1fr auto 1.4fr auto 1fr; gap: 20px; align-items: stretch; }
+  .arch .col { border: 1px solid var(--line-2); border-radius: 12px; padding: 22px; display: flex; flex-direction: column; gap: 12px; }
+  .arch h3 { margin: 0; font-size: 22px; }
+  .arch .sub { margin: 0; font-size: 14px; color: var(--ink-3); line-height: 1.5; }
+  .arrow { align-self: center; font-size: 26px; color: var(--ink-4); }
+  .chips { margin: 4px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chips li { font-family: var(--mono); font-size: 12px; color: var(--ink-2); border: 1px solid #333; border-radius: 999px; padding: 5px 10px; }
+  .agents { margin: 4px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 14px; }
+  .agents li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; }
+  .agents b { font-weight: 500; }
+  .agents .when { font-family: var(--mono); font-size: 12px; color: var(--green); align-self: center; }
+  .agents p { grid-column: 1 / -1; margin: 0; font-size: 14px; color: var(--ink-3); line-height: 1.5; }
+  .outs { margin: 4px 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 15px; color: var(--ink-2); }
+  .outs li::before { content: '· '; color: var(--ink-4); }
+  .gate { margin-top: auto; align-self: flex-start; font-family: var(--mono); font-size: 13px; color: #000; background: var(--green); border-radius: 999px; padding: 6px 12px; }
+  @media (max-width: 900px) {
+    .arch { grid-template-columns: 1fr; }
+    .arrow { transform: rotate(90deg); justify-self: center; }
+  }
+
+  /* Messages */
+  .day { margin-top: 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 24px; align-items: start; }
+  .msg { background: #111; border: 1px solid var(--line-2); border-radius: 12px; overflow: hidden; }
+  .msg header { padding: 12px 18px; border-bottom: 1px solid var(--line-2); font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+  .msg .time { color: var(--green); margin-right: 8px; }
+  .msg .body { padding: 18px; font-size: 15px; line-height: 1.55; color: var(--ink-2); }
+  .msg p { margin: 0 0 10px; }
+  .msg .h { color: var(--ink); font-size: 17px; font-weight: 500; }
+  .msg .s { color: var(--ink); margin: 16px 0 6px; font-weight: 500; }
+  .msg ul, .msg ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+  .msg ol { margin-top: 6px; }
+  .msg ul.mono { font-size: 13px; list-style: none; padding-left: 0; }
+  .msg b { color: var(--ink); font-weight: 500; }
+  .msg ul + p:not(.s) { margin-top: 14px; }
+  .msg .ask { margin: 16px 0 0; color: var(--ink); border-top: 1px solid var(--line-2); padding-top: 14px; }
+
+  /* Controls */
+  .levels { margin: 32px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+  .levels li { display: flex; flex-direction: column; gap: 8px; }
+  .levels p { margin: 0; font-size: 14px; color: var(--ink-3); line-height: 1.5; }
+  .tag { display: inline-block; width: fit-content; font-family: var(--mono); font-size: 12px; border-radius: 4px; padding: 2px 8px; white-space: nowrap; }
+  .tag.ok { background: #0f3d2c; color: #7ff0bf; }
+  .tag.al { background: #4a1414; color: #ffaaa0; }
+  .tag.rv { background: #4a3510; color: #ffd28a; }
+  .tag.in { background: #142a4a; color: #9cc7ff; }
+  .tag.ne { background: #2a2a2a; color: #c8c8c8; }
+  .log { margin-top: 32px; border: 1px solid var(--line-2); border-radius: 12px; overflow: hidden; }
+  .logh { padding: 12px 18px; font-family: var(--mono); font-size: 12px; color: var(--ink-3); border-bottom: 1px solid var(--line-2); }
+  .tw { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 980px; font-size: 13.5px; }
+  th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; color: var(--ink-2); }
+  th { font-weight: 400; font-family: var(--mono); font-size: 12px; color: var(--ink-4); }
+  td.mono { font-size: 12px; white-space: nowrap; }
+
+  /* Skills */
+  .skills { margin-top: 40px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 0 48px; }
+  .skills article { padding: 26px 0; border-top: 1px solid var(--line-2); display: flex; flex-direction: column; gap: 8px; }
+  .sn { font-size: 13px; color: var(--green); }
+  .skills h3 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
+  .skills p { margin: 0; font-size: 16px; line-height: 1.6; color: var(--ink-3); }
+  .more { font-family: var(--mono); font-size: 13px; color: var(--green); text-decoration: none; margin-top: 4px; }
+  .more:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+  /* Standard + rules */
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 56px; }
+  .mid { margin: 0; font-size: clamp(26px, 3vw, 36px); font-weight: 400; letter-spacing: -0.02em; }
+  .tree { margin: 24px 0 0; padding: 0; list-style: none; font-size: 13.5px; display: flex; flex-direction: column; gap: 10px; }
+  .tree li { display: grid; grid-template-columns: 130px 1fr; gap: 12px; padding-left: 18px; color: var(--ink); }
+  .tree li.root { padding-left: 0; display: block; color: var(--ink-3); }
+  .tree em { font-style: normal; color: var(--ink-3); font-family: var(--sans); font-size: 14px; }
+  .rules { margin: 24px 0 0; display: flex; flex-direction: column; gap: 16px; }
+  .rules dt { color: var(--ink); font-size: 17px; }
+  .rules dd { margin: 4px 0 0; color: var(--ink-3); font-size: 15px; line-height: 1.55; }
+</style>

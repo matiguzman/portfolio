@@ -1,0 +1,265 @@
+---
+// Replica of my agent office view. Clients, tasks and figures are fictional.
+---
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen&display=swap" rel="stylesheet" />
+
+<div class="office" data-office>
+  <header class="of-head">
+    <div class="of-title">
+      <p class="px of-eyebrow">AGENT FLOOR</p>
+      <h3>Mati’s office</h3>
+      <p class="of-sub" data-scope>November close · all clients · sample data</p>
+    </div>
+    <div class="of-kpis" data-kpis></div>
+  </header>
+  <nav class="of-clients" aria-label="Filter by client" data-clients></nav>
+  <div class="of-main">
+    <section class="of-agents" aria-label="Agents" data-agents></section>
+    <aside class="of-log" aria-label="Alert log">
+      <div class="of-loghead">
+        <h4 class="px">LOG</h4>
+        <span data-resolved>Resolved today: 0</span>
+      </div>
+      <p class="of-logscope" data-logscope></p>
+      <div data-logitems class="of-items" aria-live="polite"></div>
+    </aside>
+  </div>
+  <noscript><p class="of-noscript">This view needs JavaScript.</p></noscript>
+</div>
+
+<script>
+  type St = 'working' | 'alert' | 'review' | 'ok' | 'idle';
+
+  const CLIENTS = ['Kestrel', 'Vela AI', 'Meridian', 'Lumen', 'Tostado', 'Codeyard', 'Pawly'];
+
+  const AGENTS = [
+    { id: 'orq', name: 'COWORKER', role: 'Orchestrator · plans your day and prioritizes', shirt: '#5B6CF0', shirtDark: '#4352C9', hair: '#2B2118', skin: '#E8B98F' },
+    { id: 'arch', name: 'FILE CLERK', role: 'Receives the month’s files', shirt: '#3FA37C', shirtDark: '#2F8062', hair: '#C9862B', skin: '#C68A5E' },
+    { id: 'prep', name: 'PREPARER', role: 'Payroll split by team and accruals', shirt: '#B5568C', shirtDark: '#8E416D', hair: '#1E1E24', skin: '#F1C7A0' },
+    { id: 'eerr', name: 'P&L AUDITOR', role: 'Reporting platform vs financial model', shirt: '#D9733A', shirtDark: '#B0592A', hair: '#6B4426', skin: '#A8704A' },
+    { id: 'rem', name: 'PAYROLL', role: 'Payroll ledger vs general ledger', shirt: '#3B8FC4', shirtDark: '#2C6F9B', hair: '#E3D3B0', skin: '#E8B98F' },
+    { id: 'cxc', name: 'CASH & AR', role: 'Account classification and collections', shirt: '#8C6BD1', shirtDark: '#6E52AB', hair: '#3A2A20', skin: '#8E5B3C' },
+  ];
+
+  const TASKS: { id: string; agent: string; client: string; status: St; text: string; cause: string }[] = [
+    { id: 't1', agent: 'arch', client: 'Meridian', status: 'alert', text: 'November discounts report has not arrived.', cause: 'It usually comes in the first week of the month. Ask for it by email?' },
+    { id: 't2', agent: 'arch', client: 'Kestrel', status: 'ok', text: 'General ledger received and read.', cause: '' },
+    { id: 't3', agent: 'arch', client: 'Vela AI', status: 'ok', text: 'QuickBooks general ledger received.', cause: '' },
+    { id: 't4', agent: 'arch', client: 'Lumen', status: 'working', text: 'Reading the November QuickBooks export.', cause: '' },
+    { id: 't5', agent: 'prep', client: 'Kestrel', status: 'review', text: 'Payroll split by team is ready and ties to the cent in all 6 accounts.', cause: 'Needs your OK before it goes to the reporting platform.' },
+    { id: 't6', agent: 'prep', client: 'Vela AI', status: 'alert', text: 'New contractor in the payroll provider with no team split.', cause: 'Without a % the cost cannot be allocated by team.' },
+    { id: 't7', agent: 'prep', client: 'Tostado', status: 'ok', text: 'Accrual dates fixed to day 1 of the month.', cause: '' },
+    { id: 't8', agent: 'eerr', client: 'Kestrel', status: 'alert', text: 'Platform P&L does not match the model in administrative expenses.', cause: 'Check whether this month’s severance payments were left out of the split.' },
+    { id: 't9', agent: 'eerr', client: 'Tostado', status: 'working', text: 'Comparing the October P&L against the model.', cause: '' },
+    { id: 't10', agent: 'eerr', client: 'Codeyard', status: 'ok', text: 'Margins by account manager within the expected range.', cause: '' },
+    { id: 't11', agent: 'eerr', client: 'Pawly', status: 'ok', text: 'Financial model up to date with the closed month.', cause: '' },
+    { id: 't12', agent: 'rem', client: 'Meridian', status: 'working', text: 'Matching the payroll ledger against the general ledger.', cause: '' },
+    { id: 't13', agent: 'rem', client: 'Kestrel', status: 'ok', text: 'Employer contributions and severance tie to the payroll ledger.', cause: '' },
+    { id: 't14', agent: 'rem', client: 'Vela AI', status: 'review', text: 'Payroll provider charged a different amount than last month for the same team.', cause: 'Could be a bonus or an FX effect. Please confirm.' },
+    { id: 't15', agent: 'cxc', client: 'Lumen', status: 'alert', text: 'Stripe movements classified as cash; the rule says receivables.', cause: 'Fix the target account before loading to the platform.' },
+    { id: 't16', agent: 'cxc', client: 'Meridian', status: 'ok', text: 'Overdue receivables below the agreed threshold.', cause: '' },
+    { id: 't17', agent: 'cxc', client: 'Codeyard', status: 'review', text: 'Invoice issued with no payment recorded after the agreed term.', cause: 'Send a collection reminder?' },
+  ];
+
+  const META: Record<St, { label: string; color: string; bubble: string; bubbleAnim: string; charAnim: string; arm: string; arm2: string; screen: string }> = {
+    working: { label: 'Working', color: '#F2B544', bubble: '…', bubbleAnim: 'float', charAnim: 'bob', arm: 'typing', arm2: 'typing2', screen: 'flicker' },
+    alert: { label: 'Alert', color: '#FF8A4C', bubble: '!', bubbleAnim: 'shake', charAnim: '', arm: '', arm2: '', screen: 'alarm' },
+    review: { label: 'Needs your OK', color: '#6CB4FF', bubble: '?', bubbleAnim: 'float', charAnim: '', arm: '', arm2: '', screen: '' },
+    ok: { label: 'Up to date', color: '#7FD8BE', bubble: '✓', bubbleAnim: '', charAnim: '', arm: '', arm2: '', screen: '' },
+    idle: { label: 'No tasks', color: '#8A90A3', bubble: 'z', bubbleAnim: 'float', charAnim: 'sleep', arm: 'rest', arm2: 'rest', screen: '' },
+  };
+  const RANK: Record<St, number> = { alert: 4, review: 3, working: 2, ok: 1, idle: 0 };
+  const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+  document.querySelectorAll<HTMLElement>('[data-office]').forEach((root) => {
+    const state = { client: 'all', agent: null as string | null, done: new Set<string>() };
+    const $ = (sel: string) => root.querySelector<HTMLElement>(sel)!;
+
+    function render() {
+      const tasks = TASKS.map((t) => ({ ...t, st: (state.done.has(t.id) ? 'ok' : t.status) as St, shown: state.done.has(t.id) ? 'Reviewed by you today: ' + t.text : t.text }));
+      const inClient = tasks.filter((t) => state.client === 'all' || t.client === state.client);
+      const count = (st: St) => inClient.filter((t) => t.st === st).length;
+      const nAlert = count('alert'), nRev = count('review'), nWork = count('working'), nOk = count('ok');
+
+      $('[data-scope]').textContent = `November close · ${state.client === 'all' ? 'all clients' : state.client} · sample data`;
+      $('[data-kpis]').innerHTML = [
+        [nAlert, 'Alerts', '#FF8A4C'], [nRev, 'Need your OK', '#6CB4FF'], [nWork, 'In progress', '#F2B544'], [nOk, 'Up to date', '#7FD8BE'],
+      ].map(([n, l, c]) => `<div class="kpi"><span class="px" style="color:${c}">${n}</span><span>${l}</span></div>`).join('');
+
+      $('[data-clients]').innerHTML = [['all', 'All'], ...CLIENTS.map((c) => [c, c])]
+        .map(([id, label]) => `<button type="button" class="pill" data-client="${esc(id)}" aria-pressed="${state.client === id}">${esc(label)}</button>`).join('');
+
+      $('[data-agents]').innerHTML = AGENTS.map((a) => {
+        let st: St, text: string, sub: string;
+        if (a.id === 'orq') {
+          st = 'working';
+          text = state.client === 'all' ? `Prioritizing ${nAlert + nRev} open items for tomorrow’s open protocol.` : `Building 30-minute blocks for ${state.client} only.`;
+          sub = 'Reads every agent’s log';
+        } else {
+          const mine = inClient.filter((t) => t.agent === a.id);
+          if (!mine.length) {
+            st = 'idle'; text = state.client === 'all' ? 'No tasks this month.' : `No tasks for ${state.client} this month.`; sub = 'Available';
+          } else {
+            const worst = [...mine].sort((x, y) => RANK[y.st] - RANK[x.st])[0];
+            st = worst.st;
+            text = (state.client === 'all' ? worst.client + ': ' : '') + worst.shown;
+            const nA = mine.filter((t) => t.st === 'alert' || t.st === 'review').length;
+            sub = state.client === 'all'
+              ? `${mine.length} ${mine.length === 1 ? 'client' : 'clients'} · ${nA} open`
+              : nA === 0 ? 'Nothing open' : `${nA} open`;
+          }
+        }
+        const m = META[st];
+        const sel = state.agent === a.id;
+        return `<button type="button" class="desk" data-agent="${a.id}" aria-pressed="${sel}">
+          <div class="floor ${m.charAnim === 'sleep' ? 'sleep' : ''}" aria-hidden="true">
+            <div class="px bubble ${m.bubbleAnim}" style="background:${m.color}">${m.bubble}</div>
+            <div class="chair-back"></div><div class="chair-seat"></div>
+            <div class="char ${m.charAnim === 'bob' ? 'bob' : ''}">
+              <div class="hair" style="background:${a.hair}"></div>
+              <div class="head" style="background:${a.skin}"><i></i></div>
+              <div class="body" style="background:${a.shirt}"></div>
+              <div class="arm ${m.arm}" style="background:${a.shirt}"></div>
+              <div class="arm2 ${m.arm2}" style="background:${a.shirtDark}"></div>
+            </div>
+            <div class="screen"><div class="${m.screen}" style="background:${m.color}"></div></div>
+            <div class="stand"></div><div class="desktop"></div><div class="leg l1"></div><div class="leg l2"></div>
+          </div>
+          <div class="info">
+            <div class="row"><span class="px name">${a.name}</span><span class="px badge" style="background:${m.color}">${m.label}</span></div>
+            <span class="role">${a.role}</span>
+            <p>${esc(text)}</p>
+            <span class="role">${sub}</span>
+          </div>
+        </button>`;
+      }).join('');
+
+      const name = Object.fromEntries(AGENTS.map((a) => [a.id, a.name]));
+      const log = inClient
+        .filter((t) => (t.st === 'alert' || t.st === 'review') && (!state.agent || state.agent === 'orq' || t.agent === state.agent))
+        .sort((x, y) => RANK[y.st] - RANK[x.st]);
+
+      $('[data-resolved]').textContent = `Resolved today: ${state.done.size}`;
+      $('[data-logscope]').textContent = `${state.client === 'all' ? 'All clients' : state.client}${state.agent && state.agent !== 'orq' ? ' · ' + name[state.agent] + ' only' : ''} · sorted by urgency`;
+      const clear = state.agent ? `<button type="button" class="pill" data-clear>Show all agents</button>` : '';
+      $('[data-logitems]').innerHTML = clear + (log.length
+        ? log.map((t) => {
+            const m = META[t.st];
+            return `<article class="item">
+              <div class="meta"><span class="dot ${t.st === 'alert' ? 'pulse' : ''}" style="background:${m.color}"></span><span class="px" style="color:${m.color}">${m.label.toUpperCase()}</span><span class="who">· ${esc(t.client)} · ${name[t.agent]}</span></div>
+              <p class="txt">${esc(t.text)}</p>
+              <p class="cause">${esc(t.cause)}</p>
+              <button type="button" class="act" data-resolve="${t.id}" style="background:${m.color}">${t.st === 'alert' ? 'Mark reviewed' : 'Give OK'}</button>
+            </article>`;
+          }).join('')
+        : `<div class="empty"><span class="px">ALL CLEAR</span><span>No alerts or reviews pending here.</span></div>`);
+    }
+
+    root.addEventListener('click', (e) => {
+      const el = (e.target as HTMLElement).closest<HTMLElement>('button');
+      if (!el || !root.contains(el)) return;
+      if (el.dataset.client) { state.client = el.dataset.client; }
+      else if (el.dataset.agent) { state.agent = state.agent === el.dataset.agent ? null : el.dataset.agent; }
+      else if (el.dataset.resolve) { state.done.add(el.dataset.resolve); }
+      else if (el.hasAttribute('data-clear')) { state.agent = null; }
+      else return;
+      render();
+    });
+
+    render();
+  });
+</script>
+
+<style is:global>
+  .office { background: #12151C; color: #ECEEF3; border-radius: 12px; padding: 28px 24px 32px; font-family: Inter, var(--sans), system-ui, sans-serif; display: flex; flex-direction: column; gap: 22px; }
+  .office .px { font-family: 'Silkscreen', ui-monospace, monospace; }
+  .office .of-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 20px; }
+  .office .of-title { display: flex; flex-direction: column; gap: 6px; }
+  .office .of-eyebrow { margin: 0; font-size: 13px; color: #F2B544; letter-spacing: 1px; }
+  .office h3 { margin: 0; font-size: 34px; line-height: 1.1; font-weight: 500; letter-spacing: -0.02em; }
+  .office .of-sub { margin: 0; font-size: 14px; color: #A3AABB; }
+  .office .of-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; flex: 0 1 480px; min-width: 0; }
+  .office .kpi { background: #1B2030; border: 2px solid #2A3145; border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; }
+  .office .kpi .px { font-size: 24px; }
+  .office .kpi span:last-child { font-size: 12px; color: #A3AABB; }
+  .office .of-clients { display: flex; flex-wrap: wrap; gap: 8px; }
+  .office .pill { cursor: pointer; min-height: 44px; padding: 0 14px; border-radius: 4px; border: 2px solid #2A3145; background: #1B2030; color: #ECEEF3; font: 600 14px/1 Inter, var(--sans), sans-serif; transition: transform .1s; }
+  .office .pill:hover { transform: translateY(-1px); }
+  .office .pill[aria-pressed="true"] { background: #F2B544; color: #12151C; border-color: #F2B544; }
+  .office .of-main { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+  .office .of-agents { flex: 999 1 560px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+  .office .desk { cursor: pointer; text-align: left; width: 100%; padding: 0; border-radius: 6px; overflow: hidden; font: inherit; color: inherit; background: #1B2030; border: 2px solid #2A3145; transition: transform .12s, border-color .12s; }
+  .office .desk:hover { transform: translateY(-2px); }
+  .office .desk[aria-pressed="true"] { border-color: #F2B544; }
+  .office button:focus-visible { outline: 3px solid #F2B544; outline-offset: 2px; }
+  .office .floor { position: relative; height: 150px; border-bottom: 2px solid #2A3145; background-color: #1F2433; background-image: linear-gradient(45deg, #232939 25%, transparent 25%, transparent 75%, #232939 75%), linear-gradient(45deg, #232939 25%, transparent 25%, transparent 75%, #232939 75%); background-size: 24px 24px; background-position: 0 0, 12px 12px; }
+  .office .floor > div, .office .char > div { position: absolute; border: 2px solid #12151C; box-sizing: border-box; }
+  .office .bubble { top: 10px; left: calc(50% - 46px); width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; font-size: 16px; color: #12151C; box-shadow: 3px 3px 0 #0A0C11; }
+  .office .chair-back { left: calc(50% - 70px); bottom: 26px; width: 10px; height: 46px; background: #3A4155; }
+  .office .chair-seat { left: calc(50% - 70px); bottom: 26px; width: 40px; height: 8px; background: #3A4155; }
+  .office .floor > .char { left: calc(50% - 60px); bottom: 34px; width: 40px; height: 70px; border: none; }
+  .office .hair { top: 0; left: 4px; width: 32px; height: 12px; }
+  .office .head { top: 6px; left: 6px; width: 28px; height: 26px; }
+  .office .head i { position: absolute; top: 9px; left: 15px; width: 4px; height: 4px; background: #12151C; box-shadow: 6px 0 0 #12151C; }
+  .office .body { top: 32px; left: 4px; width: 32px; height: 32px; }
+  .office .arm { top: 38px; left: 26px; width: 26px; height: 8px; }
+  .office .arm2 { top: 46px; left: 24px; width: 28px; height: 8px; }
+  .office .screen { left: calc(50% + 4px); bottom: 62px; width: 56px; height: 40px; background: #2A2F3D; padding: 4px; }
+  .office .screen > div { width: 100%; height: 100%; opacity: .9; }
+  .office .stand { left: calc(50% + 26px); bottom: 50px; width: 12px; height: 12px; background: #3A4155; }
+  .office .desktop { left: calc(50% - 30px); bottom: 42px; width: 110px; height: 10px; background: #8A6545; }
+  .office .leg { bottom: 14px; width: 8px; height: 30px; background: #6B4F3A; }
+  .office .l1 { left: calc(50% - 22px); }
+  .office .l2 { left: calc(50% + 62px); }
+  .office .info { padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; }
+  .office .info .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .office .name { font-size: 14px; }
+  .office .badge { font-size: 11px; padding: 4px 8px; border-radius: 3px; color: #12151C; white-space: nowrap; }
+  .office .role { font-size: 12px; color: #A3AABB; }
+  .office .info p { margin: 0; font-size: 14px; line-height: 1.45; color: #DDE1EA; min-height: 40px; }
+  .office .of-log { flex: 1 1 320px; min-width: 0; background: #1B2030; border: 2px solid #2A3145; border-radius: 6px; padding: 18px; display: flex; flex-direction: column; gap: 12px; }
+  .office .of-loghead { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .office .of-loghead h4 { margin: 0; font-size: 16px; font-weight: 400; color: #F2B544; }
+  .office .of-loghead span, .office .of-logscope { font-size: 12px; color: #A3AABB; margin: 0; }
+  .office .of-items { display: flex; flex-direction: column; gap: 12px; }
+  .office .of-items > .pill { align-self: flex-start; background: transparent; border-color: #3A4155; }
+  .office .item { background: #141823; border: 2px solid #2A3145; border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+  .office .meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; }
+  .office .dot { width: 10px; height: 10px; border-radius: 2px; flex: none; }
+  .office .who { color: #A3AABB; }
+  .office .txt { margin: 0; font-size: 14px; line-height: 1.45; color: #ECEEF3; }
+  .office .cause { margin: 0; font-size: 13px; line-height: 1.45; color: #A3AABB; }
+  .office .act { cursor: pointer; align-self: flex-start; min-height: 44px; padding: 0 14px; border-radius: 4px; border: 2px solid #12151C; font: 600 13px/1 Inter, var(--sans), sans-serif; color: #12151C; box-shadow: 3px 3px 0 #0A0C11; }
+  .office .act:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 #0A0C11; }
+  .office .empty { border: 2px dashed #3A4155; border-radius: 6px; padding: 24px 16px; text-align: center; display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: #A3AABB; }
+  .office .empty .px { font-size: 14px; color: #7FD8BE; }
+  .office .of-noscript { color: #A3AABB; margin: 0; }
+
+  @keyframes of-type { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+  @keyframes of-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
+  @keyframes of-flick { 0%, 100% { opacity: 1; } 50% { opacity: .65; } }
+  @keyframes of-alarm { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+  @keyframes of-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+  @keyframes of-shake { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-12deg); } 75% { transform: rotate(12deg); } }
+  @keyframes of-pulse { 0% { box-shadow: 0 0 0 0 rgba(255, 138, 76, .7); } 100% { box-shadow: 0 0 0 10px rgba(255, 138, 76, 0); } }
+  .office .typing { animation: of-type .36s steps(2) infinite; }
+  .office .typing2 { animation: of-type .36s steps(2) infinite .18s; }
+  .office .bob { animation: of-bob 1.4s steps(2) infinite; }
+  .office .flicker { animation: of-flick .9s steps(2) infinite; }
+  .office .alarm { animation: of-alarm .8s steps(2) infinite; }
+  .office .float { animation: of-float 1.6s steps(3) infinite; }
+  .office .shake { animation: of-shake .5s steps(4) infinite; }
+  .office .pulse { animation: of-pulse 1.4s infinite; }
+  .office .sleep .head, .office .sleep .hair { transform: translateY(5px); }
+  .office .rest { transform: translateY(6px); }
+  @media (prefers-reduced-motion: reduce) {
+    .office .typing, .office .typing2, .office .bob, .office .flicker, .office .alarm, .office .float, .office .shake, .office .pulse { animation: none; }
+  }
+  @media (max-width: 600px) {
+    .office { padding: 18px 14px 20px; }
+    .office .of-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); flex-basis: 100%; }
+    .office .of-clients { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+    .office .pill { flex: 0 0 auto; }
+  }
+</style>
