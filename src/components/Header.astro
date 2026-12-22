@@ -1,16 +1,40 @@
 ---
 import { site, links } from '../data/site';
+import { langFromPath, href, switchPath } from '../i18n';
+
+const lang = langFromPath(Astro.url.pathname);
+const t = {
+  en: { work: 'Work', contact: 'Contact', nav: 'Main', switcher: 'Language' },
+  es: { work: 'Trabajo', contact: 'Contacto', nav: 'Principal', switcher: 'Idioma' },
+}[lang];
+const toEn = switchPath(Astro.url.pathname, 'en');
+const toEs = switchPath(Astro.url.pathname, 'es');
 ---
 <header>
   <div class="wrap bar">
-    <a class="brand" href="/">{site.shortName}<span>.</span></a>
-    <nav aria-label="Main">
-      <a href="/#work">Work</a>
-      <a href={links.cv}>CV</a>
-      <a href="/#contact">Contact</a>
-    </nav>
+    <a class="brand" href={href('/', lang)}>{site.shortName}<span>.</span></a>
+    <div class="right">
+      <nav aria-label={t.nav}>
+        <a href={href('/#work', lang)}>{t.work}</a>
+        <a href={links.cv}>CV</a>
+        <a href={href('/#contact', lang)}>{t.contact}</a>
+      </nav>
+      <div class="lang" role="group" aria-label={t.switcher}>
+        <a href={toEn} hreflang="en" lang="en" aria-current={lang === 'en' ? 'page' : undefined} aria-label="English">EN</a>
+        <a href={toEs} hreflang="es" lang="es" aria-current={lang === 'es' ? 'page' : undefined} aria-label="Español">ES</a>
+      </div>
+    </div>
   </div>
 </header>
+
+<script is:inline>
+  // Recuerda el idioma elegido (solo en este navegador).
+  document.querySelectorAll('.lang a').forEach(function (a) {
+    a.addEventListener('click', function () {
+      try { localStorage.setItem('lang', a.getAttribute('hreflang')); } catch (e) {}
+    });
+  });
+</script>
 
 <style>
   header { position: sticky; top: 0; z-index: 10; background: var(--bg); }
@@ -24,7 +48,22 @@ import { site, links } from '../data/site';
   }
   .brand { font-weight: 500; font-size: 20px; letter-spacing: -0.02em; text-decoration: none; }
   .brand span { color: var(--green); }
+  .right { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
   nav { display: flex; flex-wrap: wrap; gap: 24px; font-family: var(--mono); font-size: 13px; }
   nav a { color: var(--ink-3); text-decoration: none; transition: color 0.2s; }
   nav a:hover { color: var(--ink); }
+  .lang { display: flex; border: 1px solid #333; border-radius: 999px; padding: 2px; font-family: var(--mono); font-size: 12px; }
+  .lang a {
+    min-width: 36px; min-height: 28px; padding: 0 8px; border-radius: 999px;
+    display: inline-flex; align-items: center; justify-content: center;
+    color: var(--ink-3); text-decoration: none; transition: color .2s, background .2s;
+  }
+  .lang a:hover { color: var(--ink); }
+  .lang a[aria-current='page'] { background: var(--ink); color: var(--bg); }
+  @media (max-width: 480px) {
+    .bar { flex-wrap: nowrap; padding-block: 18px; }
+    .right { flex-wrap: nowrap; gap: 12px; }
+    nav { flex-wrap: nowrap; gap: 14px; font-size: 12px; }
+    .lang a { min-width: 32px; padding: 0 6px; }
+  }
 </style>

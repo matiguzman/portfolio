@@ -1,12 +1,22 @@
 ---
 import { links, site } from '../data/site';
+import { langFromPath } from '../i18n';
+
+const lang = langFromPath(Astro.url.pathname);
 ---
 <section id="contact" class="section contact">
-  <div class="eyebrow sr">Next</div>
-  <p class="sr">
-    Looking for an <span class="grad">FP&A or finance-automation</span> role with a team in the US or Europe.
-    Remote, or a reason to move. <a class="ul" href={`mailto:${links.email}`}>Say hi →</a>
-  </p>
+  <div class="eyebrow sr">{lang === 'en' ? 'Next' : 'Lo que sigue'}</div>
+  {lang === 'en' ? (
+    <p class="sr">
+      Looking for an <span class="grad">FP&A or finance-automation</span> role with a team in the US or Europe.
+      Remote, or a reason to move. <a class="ul" href={`mailto:${links.email}`}>Say hi →</a>
+    </p>
+  ) : (
+    <p class="sr">
+      Busco un rol de <span class="grad">FP&A o automatización financiera</span> en un equipo de Estados Unidos o Europa.
+      Remoto, o una razón para mudarme. <a class="ul" href={`mailto:${links.email}`}>Escríbeme →</a>
+    </p>
+  )}
 </section>
 
 <footer>

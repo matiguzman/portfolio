@@ -1,19 +1,30 @@
 ---
-import { projects } from '../data/site';
+import { content } from '../data/site';
+import { langFromPath, href } from '../i18n';
+
+const lang = langFromPath(Astro.url.pathname);
+const projects = content[lang].projects;
+const t = {
+  en: { title: "Here's a few things I've worked on:", more: 'See the case study →' },
+  es: { title: 'Algunas cosas en las que he trabajado:', more: 'Ver el caso →' },
+}[lang];
 ---
 <section id="work" class="section">
-  <h2 class="big sr">Here's a few things I've worked on:</h2>
+  <h2 class="big sr">{t.title}</h2>
   <div class="list">
-    {projects.map((p) => (
-      <article class="sr">
-        <div class="tag">{p.tag}</div>
-        <div class="body">
-          <h3>{p.caseStudy ? <a class="ul" href={p.caseStudy}>{p.title}</a> : p.href ? <a class="ul" href={p.href} target="_blank" rel="noopener">{p.title}</a> : p.title}</h3>
-          <p>{p.body}{p.highlight && <> <span>{p.highlight}</span></>}</p>
-          {p.caseStudy && <a class="more" href={p.caseStudy}>See the case study →</a>}
-        </div>
-      </article>
-    ))}
+    {projects.map((p) => {
+      const cs = p.caseStudy && href(p.caseStudy, lang);
+      return (
+        <article class="sr">
+          <div class="tag">{p.tag}</div>
+          <div class="body">
+            <h3>{cs ? <a class="ul" href={cs}>{p.title}</a> : p.href ? <a class="ul" href={p.href} target="_blank" rel="noopener">{p.title}</a> : p.title}</h3>
+            <p>{p.body}{p.highlight && <> <span>{p.highlight}</span></>}</p>
+            {cs && <a class="more" href={cs}>{t.more}</a>}
+          </div>
+        </article>
+      );
+    })}
   </div>
 </section>
 

@@ -1,13 +1,27 @@
 ---
 import { site, links } from '../data/site';
+import { langFromPath } from '../i18n';
+
+const lang = langFromPath(Astro.url.pathname);
+const flag = '<svg aria-hidden="true" viewBox="0 0 20 20"><rect width="20" height="10" fill="#fff"/><rect y="10" width="20" height="10" fill="#D52B1E"/><rect width="8" height="10" fill="#0039A6"/><path d="M4 2.6l.7 2h2.1l-1.7 1.2.7 2-1.8-1.3-1.8 1.3.7-2L1.2 4.6h2.1z" fill="#fff"/></svg>';
+const spark = '<svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="#3EE6A0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5c.6 4.2 3.3 6.9 7.5 7.5-4.2.6-6.9 3.3-7.5 7.5-.6-4.2-3.3-6.9-7.5-7.5 4.2-.6 6.9-3.3 7.5-7.5z" fill="#3EE6A0" stroke="none"/></svg>';
 ---
 <section id="top" class="hero">
   <div class="eyebrow in">{site.name}</div>
-  <h1 class="in" style="animation-delay:.1s">
-    Financial analyst from Chile<span class="mk full" style="background:#fff;animation-delay:.25s"><svg aria-hidden="true" viewBox="0 0 20 20"><rect width="20" height="10" fill="#fff"/><rect y="10" width="20" height="10" fill="#D52B1E"/><rect width="8" height="10" fill="#0039A6"/><path d="M4 2.6l.7 2h2.1l-1.7 1.2.7 2-1.8-1.3-1.8 1.3.7-2L1.2 4.6h2.1z" fill="#fff"/></svg></span>turning <span class="grad">messy numbers into decisions</span>.
-    Senior Analyst @ <a class="ul" href={links.cfoRemoto}>CFOremoto</a>, automating financial workflows with AI.<span class="mk" style="background:#1b1b1b;animation-delay:.45s"><svg aria-hidden="true" viewBox="0 0 20 20" fill="none" stroke="#3EE6A0" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2.5c.6 4.2 3.3 6.9 7.5 7.5-4.2.6-6.9 3.3-7.5 7.5-.6-4.2-3.3-6.9-7.5-7.5 4.2-.6 6.9-3.3 7.5-7.5z" fill="#3EE6A0" stroke="none"/></svg></span>
-  </h1>
-  <p class="in" style="animation-delay:.3s">See what I'm <a class="ul" href="#work">working on →</a></p>
+  {lang === 'en' ? (
+    <h1 class="in" style="animation-delay:.1s">
+      Financial analyst from Chile<span class="mk full" style="background:#fff;animation-delay:.25s" set:html={flag} />turning <span class="grad">messy numbers into decisions</span>.
+      Senior Analyst @ <a class="ul" href={links.cfoRemoto}>CFOremoto</a>, automating financial workflows with AI.<span class="mk" style="background:#1b1b1b;animation-delay:.45s" set:html={spark} />
+    </h1>
+  ) : (
+    <h1 class="in" style="animation-delay:.1s">
+      Analista financiero chileno<span class="mk full" style="background:#fff;animation-delay:.25s" set:html={flag} />que convierte <span class="grad">números desordenados en decisiones</span>.
+      Senior Analyst @ <a class="ul" href={links.cfoRemoto}>CFOremoto</a>, automatizando flujos financieros con IA.<span class="mk" style="background:#1b1b1b;animation-delay:.45s" set:html={spark} />
+    </h1>
+  )}
+  <p class="in" style="animation-delay:.3s">
+    {lang === 'en' ? <>See what I'm <a class="ul" href="#work">working on →</a></> : <>Mira <a class="ul" href="#work">en qué estoy trabajando →</a></>}
+  </p>
 </section>
 
 <style>

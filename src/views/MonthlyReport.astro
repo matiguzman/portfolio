@@ -1,0 +1,122 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Contact from '../components/Contact.astro';
+import SampleEmail from '../components/SampleEmail.astro';
+import SampleEmailEs from '../components/SampleEmailEs.astro';
+import { langFromPath, href } from '../i18n';
+
+const lang = langFromPath(Astro.url.pathname);
+const T = {
+  en: {
+    title: 'The two-hour report — Matías Guzmán',
+    back: '← All work',
+    eyebrow: 'Case study · Automation',
+    h1: 'The two-hour report',
+    lede: 'Every month each client gets an email: their P&L against last month, last year and year to date, plus a written analysis of what moved and why. Writing one by hand took about two hours. Now the pipeline drafts it and my time goes into',
+    ledeHi: 'checking the story and advising',
+    part: 'Part of my AI back office →',
+    stats: [['Time per report', '2h → 15m'], ['Clients on the pipeline', '20+']],
+    stack: 'Stack',
+    how: 'How it works',
+    gets: 'What the client gets',
+    note: 'This is the real format of the email, translated to English. The company, people and every figure are fictional; the structure, the comparisons and the depth of the analysis are exactly what I send.',
+    steps: [
+      { n: '01', title: 'Export', body: "Raw data comes out of each client's ERP (Odoo, Defontana, Clay) in its own format." },
+      { n: '02', title: 'Clean & load', body: 'Apps Script normalizes the export and loads it into a standard Sheets model and the client dashboard.' },
+      { n: '03', title: 'Check', body: 'Automated controls flag anything that does not tie before a single word is written.' },
+      { n: '04', title: 'Draft', body: 'Gemini and Claude write the analysis from the numbers, following a fixed structure: revenue and costs, expenses, EBITDA, operating metrics.' },
+      { n: '05', title: 'Review & send', body: 'I check every figure in the text against the table, sharpen the story and send it to the CEO.' },
+    ],
+  },
+  es: {
+    title: 'El reporte de dos horas — Matías Guzmán',
+    back: '← Todo el trabajo',
+    eyebrow: 'Caso · Automatización',
+    h1: 'El reporte de dos horas',
+    lede: 'Cada mes, cada cliente recibe un correo: su estado de resultados contra el mes anterior, el año pasado y el acumulado, más un análisis escrito de qué se movió y por qué. Escribir uno a mano tomaba cerca de dos horas. Ahora el pipeline lo redacta y mi tiempo se va en',
+    ledeHi: 'revisar la historia y asesorar',
+    part: 'Parte de mi back office con IA →',
+    stats: [['Tiempo por reporte', '2h → 15m'], ['Clientes en el pipeline', '20+']],
+    stack: 'Stack',
+    how: 'Cómo funciona',
+    gets: 'Lo que recibe el cliente',
+    note: 'Este es el formato real del correo, tal como lo envío. La empresa, las personas y todas las cifras son ficticias; la estructura, las comparaciones y la profundidad del análisis son exactamente las que mando.',
+    steps: [
+      { n: '01', title: 'Exportar', body: 'Los datos salen del ERP de cada cliente (Odoo, Defontana, Clay), cada uno en su propio formato.' },
+      { n: '02', title: 'Limpiar y cargar', body: 'Apps Script normaliza la exportación y la carga en un modelo estándar en Sheets y en el panel del cliente.' },
+      { n: '03', title: 'Revisar', body: 'Controles automáticos marcan todo lo que no cuadra antes de escribir una sola palabra.' },
+      { n: '04', title: 'Redactar', body: 'Gemini y Claude escriben el análisis a partir de los números, con una estructura fija: ingresos y costos, gastos, EBITDA y métricas operacionales.' },
+      { n: '05', title: 'Revisar y enviar', body: 'Reviso cada cifra del texto contra la tabla, afino la historia y se lo envío al gerente general.' },
+    ],
+  },
+}[lang];
+const steps = T.steps;
+---
+<Base title={T.title}>
+  <Header />
+  <main class="wrap">
+    <section class="intro">
+      <a class="back" href={href("/#work", lang)}>{T.back}</a>
+      <div class="eyebrow in">{T.eyebrow}</div>
+      <h1 class="in" style="animation-delay:.1s">{T.h1}</h1>
+      <p class="lede in" style="animation-delay:.2s">
+        {T.lede} <span class="grad">{T.ledeHi}</span>.
+      </p>
+      <a class="part in" href={href("/work/ai-back-office", lang)} style="animation-delay:.25s">{T.part}</a>
+      <dl class="stats in" style="animation-delay:.3s">
+        {T.stats.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}
+        <div><dt>{T.stack}</dt><dd class="small">Apps Script · Sheets · Gemini · Claude</dd></div>
+      </dl>
+    </section>
+
+    <section class="section">
+      <h2 class="big sr">{T.how}</h2>
+      <ol class="steps">
+        {steps.map((s) => (
+          <li class="sr">
+            <span class="n">{s.n}</span>
+            <h3>{s.title}</h3>
+            <p>{s.body}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section class="section">
+      <h2 class="big sr">{T.gets}</h2>
+      <p class="note sr">
+        {T.note}
+      </p>
+      <div class="sample sr">
+        {lang === "es" ? <SampleEmailEs /> : <SampleEmail />}
+      </div>
+    </section>
+
+    <Contact />
+  </main>
+</Base>
+
+<style>
+  .intro { padding-block: 72px 96px; display: flex; flex-direction: column; gap: 28px; }
+  .back { font-family: var(--mono); font-size: 13px; color: var(--ink-3); text-decoration: none; }
+  .back:hover { color: var(--ink); }
+  .part { font-family: var(--mono); font-size: 13px; color: var(--green); text-decoration: none; }
+  .part:hover { text-decoration: underline; text-underline-offset: 4px; }
+  h1 { margin: 0; font-size: clamp(44px, 7vw, 88px); line-height: 1.02; font-weight: 400; letter-spacing: -0.035em; }
+  .lede { margin: 0; font-size: clamp(20px, 2.4vw, 28px); line-height: 1.4; color: var(--ink-2); max-width: 860px; letter-spacing: -0.01em; }
+  .stats { margin: 16px 0 0; display: flex; flex-wrap: wrap; gap: 24px 64px; }
+  .stats div { display: flex; flex-direction: column-reverse; gap: 6px; }
+  .stats dt { font-family: var(--mono); font-size: 13px; color: var(--ink-4); }
+  .stats dd { margin: 0; font-size: 36px; letter-spacing: -0.02em; }
+  .stats dd.small { font-size: 18px; line-height: 2; color: var(--ink-2); }
+
+  .steps { margin: 56px 0 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); border-top: 1px solid var(--line-2); }
+  .steps li { padding: 28px 24px 28px 0; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--line-2); }
+  .n { font-family: var(--mono); font-size: 13px; color: var(--green); }
+  .steps h3 { margin: 0; font-size: 22px; font-weight: 400; letter-spacing: -0.01em; }
+  .steps p { margin: 0; font-size: 16px; line-height: 1.55; color: var(--ink-3); }
+
+  .note { margin: 20px 0 0; font-size: 16px; line-height: 1.6; color: var(--ink-3); max-width: 760px; }
+  .sample { margin-top: 40px; }
+</style>
